@@ -223,16 +223,27 @@ def como_se_compra(regalo=False):
             + '</ol><p class="note">De momento no hacemos envíos: todo se recoge en el salón.</p></div>\n  </section>')
 
 
+def descripcion(inicio, *finales, maximo=165):
+    """Descripción para Google: la versión más completa que quepa, siempre con frases enteras (sin «…»)."""
+    return next((inicio + f for f in finales if len(inicio + f) <= maximo), inicio + '.')
+
+
 def pagina_producto(p, ps, css):
     marca = p.get('marca') or ''
     if p['regalo']:
         titulo = f"{p['nombre']} para peluquería en Barcelona | Chloe Estilistes"
-        desc = f"{p['nombre']} de Chloe Estilistes, peluquería en Rambla de Prim 45 bis (Sant Martí, junto a Diagonal Mar). Para cualquier servicio. Pídela por WhatsApp y recógela en el salón."
+        desc = descripcion(f"{p['nombre']} de Chloe Estilistes",
+            ', peluquería en Rambla de Prim 45 bis (junto a Diagonal Mar, Barcelona). Pídela por WhatsApp y recógela en el salón.',
+            ', Rambla de Prim 45 bis, Barcelona. Para cualquier servicio. Pídela por WhatsApp.',
+            ' (Barcelona). Pídela por WhatsApp y recógela en el salón.')
     else:
         nom = p['nombre'] if p['nombre'].lower().startswith(marca.lower()) else f"{marca} {p['nombre']}".strip()
         titulo = f"{nom} · {p['eur']} en Barcelona | Chloe Estilistes"
-        desc = f"Compra {nom} por {p['eur']} en Chloe Estilistes, peluquería en Rambla de Prim 45 bis (Sant Martí, junto a Diagonal Mar, Barcelona). Pídelo por WhatsApp y recógelo en el salón."
-    if len(desc) > 165: desc = desc[:162].rsplit(' ', 1)[0] + '…'
+        desc = descripcion(f"Compra {nom} por {p['eur']} en Chloe Estilistes",
+            ', peluquería en Rambla de Prim 45 bis (junto a Diagonal Mar, Barcelona). Pídelo por WhatsApp y recógelo en el salón.',
+            ', Rambla de Prim 45 bis, Barcelona. Pídelo por WhatsApp y recógelo en el salón.',
+            ' (Barcelona). Pídelo por WhatsApp y recógelo en el salón.',
+            ', en Barcelona. Recógelo en el salón.')
     img = p.get('foto') or WEB + '/img/og-chloe-estilistes.jpg?v=2'
     prod = dict(ld_producto(p)); prod['@context'] = 'https://schema.org'
     lds = [prod, migas(('Chloe Estilistes', WEB + '/'), ('Productos', WEB + '/productos/'), (p['nombre'], p['url']))]
